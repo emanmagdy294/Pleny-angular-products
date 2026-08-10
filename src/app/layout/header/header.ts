@@ -27,7 +27,7 @@ export class Header {
   readonly cartCount = this.cartService.cartCount;
 
   private readonly destroyRef = inject(DestroyRef);
-  
+
   private readonly themeService = inject(ThemeService);
   readonly isDark = this.themeService.isDark;
 

@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
+import { Subject, catchError, distinctUntilChanged, of, switchMap } from 'rxjs';
 
 import { Breadcrumb } from '../../components/breadcrumb/breadcrumb';
 import { ProductsSidebar } from '../../components/products-sidebar/products-sidebar';
@@ -31,7 +31,6 @@ export class Products {
   private readonly router = inject(Router);
   private readonly productsService = inject(ProductsService);
   categories = signal<string[]>([]);
-  private productService = inject(ProductsService);
   readonly category = signal('');
   private readonly destroyRef = inject(DestroyRef);
 
@@ -42,12 +41,16 @@ export class Products {
   }>();
 
   ngOnInit(): void {
-    this.productService.getCategories().subscribe((res) => {
-      this.categories.set(res);
-    });
+    this.productsService
+      .getCategories()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        this.categories.set(res);
+      });
 
     this.searchSubject
       .pipe(
+        // Prevent the next SwitchMap value from being sent if the current and previous values ​​are equal.
         distinctUntilChanged(
           (prev, curr) =>
             prev.page === curr.page &&
@@ -65,6 +68,7 @@ export class Products {
           this.errorMessage.set('Something went wrong.');
           this.loading.set(false);
 
+          // fallback response
           return of({
             products: [],
             total: 0,
@@ -72,8 +76,8 @@ export class Products {
             limit: this.pageSize,
           });
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
-      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
         this.products.set(response.products);
         this.total.set(response.total);
@@ -101,9 +105,10 @@ export class Products {
     this.router.navigate([], {
       queryParams: {
         page,
-        search: this.search() || null,
+        search: this.search() || null, //to delete search from url if value = null 
       },
 
+      // to save another params
       queryParamsHandling: 'merge',
     });
   }

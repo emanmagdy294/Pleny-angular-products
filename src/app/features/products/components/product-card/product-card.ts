@@ -11,7 +11,6 @@ import { CartService } from '../../../../core/services/cart.service';
 })
 export class ProductCard {
   readonly product = input.required<Product>();
-  readonly rating = computed(() => Math.round(this.product().rating));
 
   private readonly cartService = inject(CartService);
   readonly isAdded = computed(() => this.cartService.isInCart(this.product().id));

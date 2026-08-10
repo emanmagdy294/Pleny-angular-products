@@ -14,9 +14,6 @@ import {
 })
 export class ButtonComponent {
 
-  // Reusable button with configurable variants and sizes.
-
-
   readonly type = input<'button' | 'submit'>('button');
 
   readonly disabled = input(false);
